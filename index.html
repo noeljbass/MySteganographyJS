@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fibonacci Steganography Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="matrixRain" aria-hidden="true"></canvas>
+    <main class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero__copy">
+          <p class="eyebrow">Lossless PNG steganography // client-side only</p>
+          <h1 id="page-title">Hide messages in pixels with a Fibonacci spiral.</h1>
+          <p class="lede">
+            Encode and recover text by nudging one RGB channel on deterministic pixels
+            selected from the image dimensions. Your files never leave the browser.
+          </p>
+          <div class="hero__actions">
+            <a href="#tool" class="button button--primary">Launch tool</a>
+            <a href="#algorithm" class="button button--ghost">View algorithm</a>
+          </div>
+        </div>
+        <div class="terminal-card" role="img" aria-label="Terminal preview of steganography status">
+          <div class="terminal-card__bar"><span></span><span></span><span></span></div>
+          <pre><code>&gt; scan image --mode lossless
+format: PNG recommended
+path: fibonacci spiral
+channel: deterministic RGB
+status: ready_to_hide</code></pre>
+        </div>
+      </section>
+
+      <section id="tool" class="tool-grid" aria-label="Steganography tool">
+        <article class="panel panel--input">
+          <div class="panel__header">
+            <span class="panel__kicker">01</span>
+            <h2>Load image</h2>
+          </div>
+          <label class="drop-zone" for="imageInput">
+            <input id="imageInput" type="file" accept="image/png,image/bmp,image/webp,image/*" />
+            <span class="drop-zone__icon">⬢</span>
+            <strong>Choose a lossless image</strong>
+            <small>PNG is best. Encoded output is always PNG.</small>
+          </label>
+          <div class="image-preview">
+            <canvas id="previewCanvas"></canvas>
+            <p id="imageMeta">No image loaded.</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel__header">
+            <span class="panel__kicker">02</span>
+            <h2>Encode / decode</h2>
+          </div>
+          <label for="messageInput">Secret message</label>
+          <textarea id="messageInput" rows="7" placeholder="Type the text to hide..."></textarea>
+          <div class="button-row">
+            <button id="encodeButton" class="button button--primary" type="button">Hide message</button>
+            <button id="decodeButton" class="button button--ghost" type="button">Read message</button>
+          </div>
+          <label for="decodedOutput">Decoded output</label>
+          <textarea id="decodedOutput" rows="5" readonly placeholder="Recovered text appears here."></textarea>
+        </article>
+
+        <article class="panel panel--output">
+          <div class="panel__header">
+            <span class="panel__kicker">03</span>
+            <h2>Download result</h2>
+          </div>
+          <div id="status" class="status" role="status">Awaiting image.</div>
+          <a id="downloadLink" class="button button--download" download="stego-fibonacci.png" aria-disabled="true">Download encoded PNG</a>
+          <div class="stats">
+            <div><strong id="capacityStat">0</strong><span>usable pixels</span></div>
+            <div><strong id="payloadStat">0</strong><span>payload bytes</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="algorithm" class="algorithm panel">
+        <div class="panel__header">
+          <span class="panel__kicker">Protocol</span>
+          <h2>How the page stores and reads data</h2>
+        </div>
+        <ul>
+          <li>Every character is stored as its UTF-8 byte value from 0–255, covering letters, numbers, spaces, and symbols.</li>
+          <li>The first four spiral pixels store the message length as big-endian bytes, so the same page can recover the payload.</li>
+          <li>Pixel locations are generated from a center-biased Fibonacci spiral whose scale is based only on image width and height, keeping header and payload locations stable when decoding.</li>
+          <li>For each byte, a deterministic formula chooses R, G, or B, then replaces only that channel with the byte value.</li>
+          <li>The encoded image is exported as PNG to avoid lossy compression destroying the altered RGB values.</li>
+        </ul>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
